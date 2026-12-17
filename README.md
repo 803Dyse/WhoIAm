@@ -8,10 +8,18 @@ Portfólio profissional desenvolvido com Next.js 14, TypeScript e Tailwind CSS.
 - **TypeScript** - Tipagem estática
 - **Tailwind CSS** - Framework CSS utilitário
 - **Lucide React** - Ícones modernos
-- **Framer Motion** - Animações suaves
+- **Three.js** - Cena WebGL com partículas GPU que se transformam por secção + blob iridescente com shaders
+- **GSAP + ScrollTrigger** - Galeria horizontal fixada e parallax
+- **Lenis** - Scroll suave
 
 ## ✨ Características
 
+- Campo de 18 000 partículas (GPU) que muda de forma em cada secção: esfera → globo → nó toroidal → terreno → dupla hélice → "AM"
+- Preloader, cursor personalizado e botões magnéticos
+- Tipografia cinética, texto "scramble" e texto que se ilumina com o scroll
+- Esfera 3D de tecnologias arrastável, cubo 3D de idiomas e cartões com tilt 3D
+- Terminal interativo, trajetória com linha animada, estatísticas animadas
+- Trilingue (EN / PT / ES) e respeita `prefers-reduced-motion`
 - Design moderno com glassmorphism
 - Totalmente responsivo
 - Navegação suave entre seções
