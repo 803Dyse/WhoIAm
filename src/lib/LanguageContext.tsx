@@ -1,6 +1,7 @@
 'use client'
 
-import React, { createContext, useContext, useState, useEffect } from 'react'
+import React, { createContext, useContext, useState, useEffect, useRef } from 'react'
+import LanguageCurtain, { CurtainPhase } from '@/components/LanguageCurtain'
 import { Language, getTranslations, Translations } from '@/lib/i18n'
 import { extras, Extra } from '@/lib/i18n-extra'
 
@@ -35,7 +36,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     }
   }, [])
 
-  const updateLanguage = (lang: Language) => {
+  const applyLanguage = (lang: Language) => {
     setLanguage(lang)
     setT(getTranslations(lang))
     if (typeof document !== 'undefined') document.documentElement.lang = lang
@@ -48,6 +49,30 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     }
   }
 
+  // Curtain transition: close -> greet in the new language -> swap texts -> open
+  const [phase, setPhase] = useState<CurtainPhase>('idle')
+  const [target, setTarget] = useState<Language | null>(null)
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([])
+  const busy = useRef(false)
+
+  const updateLanguage = (lang: Language) => {
+    if (lang === language || busy.current) return
+    const reduced = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (reduced) { applyLanguage(lang); return }
+    busy.current = true
+    timers.current.forEach(clearTimeout)
+    setTarget(lang)
+    setPhase('mount')
+    requestAnimationFrame(() => requestAnimationFrame(() => setPhase('closed')))
+    timers.current = [
+      setTimeout(() => applyLanguage(lang), 900),
+      setTimeout(() => setPhase('open'), 1900),
+      setTimeout(() => { setPhase('idle'); setTarget(null); busy.current = false }, 2900),
+    ]
+  }
+
+  useEffect(() => () => timers.current.forEach(clearTimeout), [])
+
   return (
     <LanguageContext.Provider 
       value={{ 
@@ -59,6 +84,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
       }}
     >
       {children}
+      <LanguageCurtain phase={phase} target={target} />
     </LanguageContext.Provider>
   )
 }
