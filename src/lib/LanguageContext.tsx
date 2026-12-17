@@ -2,11 +2,13 @@
 
 import React, { createContext, useContext, useState, useEffect } from 'react'
 import { Language, getTranslations, Translations } from '@/lib/i18n'
+import { extras, Extra } from '@/lib/i18n-extra'
 
 interface LanguageContextType {
   language: Language
   setLanguage: (lang: Language) => void
   t: Translations
+  x: Extra
   isLoading: boolean
 }
 
@@ -36,6 +38,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const updateLanguage = (lang: Language) => {
     setLanguage(lang)
     setT(getTranslations(lang))
+    if (typeof document !== 'undefined') document.documentElement.lang = lang
     if (typeof window !== 'undefined') {
       try {
         localStorage.setItem('preferred-language', lang)
@@ -51,6 +54,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
         language, 
         setLanguage: updateLanguage, 
         t,
+        x: extras[language],
         isLoading
       }}
     >
@@ -76,6 +80,7 @@ export function useLanguageSafe() {
       language: 'en' as Language,
       setLanguage: () => {},
       t: getTranslations('en'),
+      x: extras.en,
       isLoading: true
     }
   }

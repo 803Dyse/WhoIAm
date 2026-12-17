@@ -1,84 +1,60 @@
 'use client'
 
 import { useState } from 'react'
-import { ChevronDown } from 'lucide-react'
 import { useLanguage } from '@/lib/LanguageContext'
 import { Language } from '@/lib/i18n'
+
+const languages: { code: Language; name: string; flag: string; country: string }[] = [
+  { code: 'en', name: 'English', flag: '🇺🇸', country: 'United States' },
+  { code: 'pt', name: 'Português', flag: '🇧🇷', country: 'Brasil' },
+  { code: 'es', name: 'Español', flag: '🇪🇸', country: 'España' },
+]
 
 const LanguageSelector = () => {
   const { language, setLanguage } = useLanguage()
   const [isOpen, setIsOpen] = useState(false)
 
-  const languages = [
-    {
-      code: 'en' as Language,
-      name: 'English',
-      flag: '🇺🇸',
-      country: 'United States'
-    },
-    {
-      code: 'pt' as Language,
-      name: 'Português',
-      flag: '🇧🇷',
-      country: 'Brasil'
-    },
-    {
-      code: 'es' as Language,
-      name: 'Español',
-      flag: '🇪🇸',
-      country: 'España'
-    }
-  ]
-
-  const currentLanguage = languages.find(lang => lang.code === language)
-
-  const handleLanguageChange = (langCode: Language) => {
-    setLanguage(langCode)
-    setIsOpen(false)
-  }
-
   return (
     <div className="relative">
-      {/* Language Button */}
+      {/* Compact segmented switch */}
+      <div className="hidden sm:flex items-center rounded-full border border-white/10 bg-white/[0.03] p-1 font-mono text-[11px]" role="group" aria-label="Select Language">
+        {languages.map((l) => (
+          <button
+            key={l.code}
+            onClick={() => setLanguage(l.code)}
+            title={`${l.name} · ${l.country}`}
+            className={`relative px-2.5 py-1.5 rounded-full uppercase tracking-wider transition-colors duration-300 ${language === l.code ? 'bg-acid text-ink' : 'text-white/60 hover:text-white'}`}
+          >
+            {l.code}
+          </button>
+        ))}
+      </div>
+
+      {/* Mobile dropdown */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center space-x-2 px-3 py-2 rounded-lg bg-dark-800/60 border border-dark-600/30 hover:bg-dark-800/80 hover:border-primary-500/50 transition-all duration-300 text-gray-300 hover:text-primary-400"
+        className="sm:hidden flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 py-2 text-sm"
         aria-label="Select Language"
       >
-        <span className="text-lg">{currentLanguage?.flag}</span>
-        <span className="hidden sm:inline text-sm font-medium">{currentLanguage?.name}</span>
-        <ChevronDown className={`w-4 h-4 transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`} />
+        <span>{languages.find((l) => l.code === language)?.flag}</span>
+        <span className="font-mono text-xs uppercase">{language}</span>
       </button>
-
-      {/* Dropdown Menu */}
       {isOpen && (
         <>
-          {/* Backdrop */}
-          <div 
-            className="fixed inset-0 z-40" 
-            onClick={() => setIsOpen(false)}
-          />
-          
-          {/* Menu */}
-          <div className="absolute top-full right-0 mt-2 w-48 bg-dark-800/95 backdrop-blur-md border border-dark-600/30 rounded-lg shadow-lg shadow-primary-500/10 z-50 overflow-hidden">
-            {languages.map((lang) => (
+          <div className="fixed inset-0 z-40" onClick={() => setIsOpen(false)} />
+          <div className="absolute right-0 top-full mt-3 w-52 rounded-2xl glass bg-ink/90 overflow-hidden z-50">
+            {languages.map((l) => (
               <button
-                key={lang.code}
-                onClick={() => handleLanguageChange(lang.code)}
-                className={`w-full flex items-center space-x-3 px-4 py-3 text-left hover:bg-primary-500/10 transition-all duration-300 ${
-                  language === lang.code 
-                    ? 'bg-primary-500/20 text-primary-400 border-l-2 border-primary-500' 
-                    : 'text-gray-300 hover:text-primary-400'
-                }`}
+                key={l.code}
+                onClick={() => { setLanguage(l.code); setIsOpen(false) }}
+                className={`w-full flex items-center gap-3 px-4 py-3 text-left transition-colors ${language === l.code ? 'bg-acid/10 text-acid' : 'text-white/80 hover:bg-white/5'}`}
               >
-                <span className="text-lg">{lang.flag}</span>
-                <div className="flex-1">
-                  <div className="font-medium">{lang.name}</div>
-                  <div className="text-xs text-gray-400">{lang.country}</div>
-                </div>
-                {language === lang.code && (
-                  <div className="w-2 h-2 bg-primary-500 rounded-full"></div>
-                )}
+                <span className="text-lg">{l.flag}</span>
+                <span className="flex-1">
+                  <span className="block text-sm font-medium">{l.name}</span>
+                  <span className="block text-[11px] text-white/40">{l.country}</span>
+                </span>
+                {language === l.code && <span className="w-2 h-2 rounded-full bg-acid" />}
               </button>
             ))}
           </div>

@@ -1,89 +1,74 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import dynamic from 'next/dynamic'
 import Navigation from '@/components/Navigation'
 import HeroSection from '@/components/HeroSection'
+import Marquee from '@/components/Marquee'
 import AboutSection from '@/components/AboutSection'
+import StatsSection from '@/components/StatsSection'
+import JourneySection from '@/components/JourneySection'
 import SkillsSection from '@/components/SkillsSection'
+import ServicesSection from '@/components/ServicesSection'
 import ProjectsSection from '@/components/ProjectsSection'
+import TerminalSection from '@/components/TerminalSection'
 import EducationSection from '@/components/EducationSection'
 import ContactSection from '@/components/ContactSection'
 import Footer from '@/components/Footer'
-import ClientOnly from '@/components/ClientOnly'
+import { Cursor, Preloader, ScrollProgress, SmoothScroll, useRevealObserver } from '@/components/ui/chrome'
+import { scrollToId } from '@/components/ui/fx'
+import { useLanguage } from '@/lib/LanguageContext'
+
+const Experience = dynamic(() => import('@/components/three/Experience'), { ssr: false })
 
 export default function HomePage() {
   const [activeSection, setActiveSection] = useState('hero')
+  const { language } = useLanguage()
+  useRevealObserver(language)
 
   useEffect(() => {
+    const sections = ['hero', 'about', 'skills', 'projects', 'education', 'contact']
     const handleScroll = () => {
-      // Detect active section based on scroll position
-      const sections = ['hero', 'about', 'skills', 'projects', 'education', 'contact']
-      const current = sections.find(section => {
-        const element = document.getElementById(section)
-        if (element) {
-          const rect = element.getBoundingClientRect()
-          return rect.top <= 100 && rect.bottom >= 100
-        }
-        return false
-      })
-      
-      if (current) {
-        setActiveSection(current)
+      const mid = window.innerHeight * 0.4
+      let current = 'hero'
+      for (const id of sections) {
+        const el = document.getElementById(id)
+        if (el && el.getBoundingClientRect().top <= mid) current = id
       }
+      setActiveSection(current)
     }
-
-    // Add scroll event listener
-    window.addEventListener('scroll', handleScroll)
-    
-    // Call once to set initial state
+    window.addEventListener('scroll', handleScroll, { passive: true })
     handleScroll()
-    
-    // Cleanup
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
 
-  const scrollToSection = (sectionId: string) => {
-    const element = document.getElementById(sectionId)
-    if (element) {
-      element.scrollIntoView({ 
-        behavior: 'smooth',
-        block: 'start' 
-      })
-    }
-  }
-
-  // Loading fallback component
-  const LoadingFallback = () => (
-    <div className="min-h-screen bg-black text-white flex items-center justify-center">
-      <div className="text-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-500 mx-auto mb-4"></div>
-        <p className="text-gray-400">Loading...</p>
-      </div>
-    </div>
-  )
-
   return (
-    <ClientOnly fallback={<LoadingFallback />}>
-      <div className="min-h-screen bg-black text-white overflow-x-hidden">
-        {/* Navigation */}
-        <Navigation 
-          activeSection={activeSection} 
-          scrollToSection={scrollToSection} 
-        />
-        
-        {/* Main Content */}
-        <main>
-          <HeroSection scrollToSection={scrollToSection} />
-          <AboutSection />
-          <SkillsSection />
-          <ProjectsSection />
-          <EducationSection />
-          <ContactSection />
-        </main>
-        
-        {/* Footer */}
-        <Footer />
-      </div>
-    </ClientOnly>
+    <div className="relative min-h-screen bg-ink text-white overflow-x-clip">
+      <SmoothScroll />
+      <Preloader />
+      <Experience />
+      <div className="vignette" />
+      <div className="grain" aria-hidden />
+      <Cursor />
+      <ScrollProgress />
+
+      <Navigation activeSection={activeSection} scrollToSection={scrollToId} />
+
+      <main className="relative">
+        <HeroSection scrollToSection={scrollToId} />
+        <Marquee />
+        <AboutSection />
+        <StatsSection />
+        <JourneySection />
+        <SkillsSection />
+        <ServicesSection />
+        <ProjectsSection />
+        <TerminalSection />
+        <EducationSection />
+        <ContactSection />
+      </main>
+
+      <Footer />
+    </div>
   )
 }

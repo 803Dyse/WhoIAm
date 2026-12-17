@@ -1,12 +1,14 @@
-import type { Metadata } from 'next'
-import { Inter } from 'next/font/google'
+import type { Metadata, Viewport } from 'next'
+import { Inter, Unbounded, JetBrains_Mono } from 'next/font/google'
 import './globals.css'
 import { LanguageProvider } from '@/lib/LanguageContext'
 
-const inter = Inter({ subsets: ['latin'] })
+const body = Inter({ subsets: ['latin'], variable: '--font-body', display: 'swap' })
+const display = Unbounded({ subsets: ['latin'], variable: '--font-display', weight: ['300', '400', '600', '800', '900'], display: 'swap' })
+const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-mono', display: 'swap' })
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://alexmartins.dev'),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://alexmartins.net'),
   title: 'Alex Martins - Full Stack Web Developer',
   description: 'Professional portfolio of Alex Martins, full stack web developer specialized in React, Next.js, PHP and modern technologies.',
   keywords: 'web developer, full stack, React, Next.js, PHP, JavaScript, TypeScript, Galicia, Spain',
@@ -26,23 +28,16 @@ export const metadata: Metadata = {
     title: 'Alex Martins - Web Developer',
     description: 'Full stack web developer passionate about technology',
   },
-  robots: {
-    index: true,
-    follow: true,
-  },
+  robots: { index: true, follow: true },
 }
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode
-}) {
+export const viewport: Viewport = { themeColor: '#050507' }
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <body className={inter.className}>
-        <LanguageProvider>
-          {children}
-        </LanguageProvider>
+    <html lang="en" className={`${body.variable} ${display.variable} ${mono.variable}`}>
+      <body className="font-sans">
+        <LanguageProvider>{children}</LanguageProvider>
       </body>
     </html>
   )
